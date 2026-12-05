@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Protocolo Quirúrgico DBS — Parte 1</title>
+  <!-- Tailwind CSS para diseño móvil-first limpio y responsivo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- jsPDF para generación real de PDF descargable y compartible desde celular -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Estilo nativo optimizado para inputs en móvil (evita zoom automático en iOS con 16px) */
+    select, input[type="text"], input[type="date"], input[type="time"] {
+      font-size: 16px !important;
+    }
+
+    /* Animación suave para acordeones */
+    .accordion-content {
+      transition: max-height 0.25s ease-out;
+    }
+
+    /* Ocultar barra de desplazamiento horizontal si existiera */
+    html, body {
+      overflow-x: hidden;
+      max-width: 100%;
+    }
+
+    /* Estilos de impresión como respaldo */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body {
+        background-color: #ffffff;
+      }
+      .accordion-body {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="pb-28 antialiased select-none sm:select-auto">
+
+  <!-- ENCABEZADO FIJO SUPERIOR -->
+  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-md no-print">
+    <div class="max-w-lg mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-sky-500 flex items-center justify-center font-bold text-white shadow-inner shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base font-bold leading-tight tracking-tight">Protocolo Quirúrgico</h1>
+          <p class="text-xs text-sky-300 font-medium">Parte 1: Procedimiento (DBS)</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <!-- Indicador de autoguardado -->
+        <span id="save-badge" class="text-[11px] bg-slate-800 text-emerald-400 px-2 py-1 rounded-lg border border-slate-700 font-medium hidden sm:inline-block">
+          Guardado
+        </span>
+        <!-- Botón limpiar formulario -->
+        <button type="button" onclick="openResetModal()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:bg-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1 border border-slate-700 transition" title="Limpiar formulario">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Limpiar</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de progreso rápido y botones expandir/contraer -->
+    <div class="bg-slate-800/90 border-t border-slate-700/80 px-4 py-1.5">
+      <div class="max-w-lg mx-auto flex items-center justify-between text-xs text-slate-300">
+        <span id="progress-text" class="font-medium">0 campos completados</span>
+        <div class="flex gap-3">
+          <button type="button" onclick="toggleAllSections(true)" class="text-sky-400 font-semibold hover:underline">Abrir todo</button>
+          <span class="text-slate-600">|</span>
+          <button type="button" onclick="toggleAllSections(false)" class="text-slate-300 font-semibold hover:underline">Cerrar todo</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL DEL FORMULARIO -->
+  <main class="max-w-lg mx-auto px-3 pt-4 space-y-3" id="form-container">
+    <!-- El contenido de las 8 subpartes (1a a 1h) se renderiza dinámicamente desde JS -->
+  </main>
+
+  <!-- BARRA INFERIOR FIJA DE ACCIÓN (GENERAR / COMPARTIR PDF) -->
+  <footer class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-3 shadow-[0_-4px_12px_rgba(0,0,0,0.06)] no-print">
+    <div class="max-w-lg mx-auto flex items-center gap-2">
+      <button type="button" onclick="handleGeneratePDF('download')" class="flex-1 bg-sky-600 hover:bg-sky-700 active:bg-sky-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-2 text-base transition">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+        </svg>
+        <span>Crear / Imprimir PDF</span>
+      </button>
+
+      <!-- Botón compartir directo (WhatsApp / Mail en móviles) -->
+      <button type="button" onclick="handleGeneratePDF('share')" id="share-btn" class="bg-emerald-600 hover:bg-emerald-700 active:bg-emerald-800 text-white font-bold py-3.5 px-4 rounded-xl shadow-md flex items-center justify-center gap-1.5 text-base transition" title="Compartir PDF por WhatsApp o Mail">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
+        </svg>
+        <span class="hidden sm:inline">Enviar</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL PERSONALIZADO PARA CONFIRMAR LIMPIEZA (Reemplaza confirm() nativo) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="font-bold text-slate-900 text-base">¿Limpiar todo el protocolo?</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Se borrarán todos los datos cargados actualmente para iniciar un paciente nuevo.</p>
+        </div>
+      </div>
+      <div class="flex gap-2 pt-1">
+        <button type="button" onclick="closeResetModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+          Cancelar
+        </button>
+        <button type="button" onclick="confirmResetForm()" class="flex-1 py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition">
+          Sí, limpiar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST / MENSAJE FLOTANTE DE FEEDBACK (Reemplaza alert() nativo) -->
+  <div id="toast-msg" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2 no-print">
+    <span id="toast-text">PDF generado correctamente</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DEFINICIÓN DE ESQUEMA DE DATOS DEL PROTOCOLO (PARTE 1: 1a a 1h)
+    // =========================================================================
+    const STORAGE_KEY = 'protocolo_dbs_parte1_v1';
+
+    // Obtener fecha de hoy en formato YYYY-MM-DD local
+    function getTodayISO() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset() * 60000;
+      return new Date(now - offset).toISOString().split('T')[0];
+    }
+
+    const MODELOS_ELECTRODO = [
+      '3387', '3387S', '3389', '3389S', '3391', '3391S',
+      'B3300533', 'B3300533M', 'B3300542', 'B3300542M',
+      'B3301533', 'B3301533M', 'B3301542', 'B3301542M'
+    ];
+
+    const DESTINOS_DBS = ['STN', 'GPi', 'VIM', 'VC/VS', 'ALIC'];
+    const PREV_INFECCION = ['exfoliacion esteril', 'ATB IV preqx', 'Irrigacion ATB intraqx', 'ATB postqx'];
+    const MODELOS_EXTENSION = ['7482', '7482A', '7483', '37085', '37086', 'B34000', 'B34000M'];
+    const CONEXIONES_EXTENSION = [
+      'Zocalo 1 (Superior/frontal)',
+      'Zocalo 2 (Inferior/Posterior)',
+      'Adaptador (1x4)',
+      'Adaptador (2x4)'
+    ];
+    const MODELOS_ADAPTADOR = ['1X4 Modelo 64001', '2x4 Modelo 64002'];
+    const PASES_MICRO = ['1', '2', '3', '4'];
+
+    const PROTOCOL_SECTIONS = [
+      {
+        id: '1a',
+        title: '1a: Procedimiento',
+        subtitle: 'Fecha, institución, equipo y horarios',
+        defaultOpen: true,
+        fields: [
+          { id: '1a_fecha', label: 'Fecha', type: 'date', defaultToday: true },
+          {
+            id: '1a_lugar',
+            label: 'Lugar',
+            type: 'select',
+            options: ['AMTA', 'Finochietto', 'Anchorena', 'Trinidad', 'Clinica del Sol', 'Bazterrica', 'San José'],
+            hasOther: true
+          },
+          {
+            id: '1a_medico',
+            label: 'Médico a cargo',
+            type: 'select',
+            options: ['Fabian Piedimonte', 'Nicolas Barbosa', 'Sergio Pampin', 'Brenda Iglesias'],
+            hasOther: true
+          },
+          { id: '1a_hora_inicio', label: 'Hora de inicio', type: 'time' },
+          { id: '1a_hora_fin', label: 'Hora de finalización', type: 'time' }
+        ]
+      },
+      {
+        id: '1b',
+        title: '1b: Electrodos (Plomo)',
+        subtitle: 'Modelos, lotes, destino, estereotaxia y cierre',
+        defaultOpen: false,
+        fields: [
+          { id: '1b_existe_anterior', label: 'Plomo: ¿Existe este cable de un implante anterior?', type: 'yesno' },
+          {
+            id: '1b_prev_infeccion',
+            label: 'Métodos para prevenir infecciones',
+            type: 'multiselect',
+            options: PREV_INFECCION,
+            hasOther: true
+          },
+          {
+            id: '1b_modelo_izq',
+            label: 'Número de modelo principal izquierdo',
+            type: 'select',
+            options: MODELOS_ELECTRODO,
+            hasOther: true
+          },
+          {
+            id: '1b_modelo_der',
+            label: 'Número de modelo principal derecho',
+            type: 'select',
+            options: MODELOS_ELECTRODO,
+            hasOther: true
+          },
+          { id: '1b_lote_izq', label: 'Número de lote izquierdo', type: 'text', placeholder: 'Ingrese lote izquierdo...' },
+          { id: '1b_lote_der', label: 'Número de lote derecho', type: 'text', placeholder: 'Ingrese lote derecho...' },
+          {
+            id: '1b_destino_izq',
+            label: 'Ubicación de destino izquierdo',
+            type: 'select',
+            options: DESTINOS_DBS,
+            hasOther: true
+          },
+          {
+            id: '1b_destino_der',
+            label: 'Ubicación de destino derecho',
+            type: 'select',
+            options: DESTINOS_DBS,
+            hasOther: true
+          },
+          { id: '1b_mapeo_cerebral', label: '¿Participó el paciente en alguna prueba intraoperatoria para mapeo cerebral?', type: 'yesno' },
+          { id: '1b_dormido', label: '¿Estuvo el paciente dormido durante todo el procedimiento?', type: 'yesno' },
+          {
+            id: '1b_anestesia',
+            label: 'Tipo de anestesia',
+            type: 'select',
+            options: ['local', 'general (intubado)', 'sedacion'],
+            hasOther: true
+          },
+          {
+            id: '1b_tractografia',
+            label: 'Software de tractografía',
+            type: 'select',
+            options: ['No utilizada', 'Stealth Viz', 'Fibertracking brainlab', 'Materia brillante', 'Dynasuite neuro', 'NordicbraineX', 'Software desconocido'],
+            hasOther: true
+          },
+          {
+            id: '1b_imagenes_preop',
+            label: '¿Qué imágenes preoperatorias se utilizaron?',
+            type: 'multiselect',
+            options: ['TC', 'RMN'],
+            hasOther: true
+          },
+          {
+            id: '1b_estereotactico',
+            label: 'Equipo estereotáctico utilizado',
+            type: 'select',
+            options: ['Leksell', 'CRW', 'Inomed', 'Nexframe', 'StarfixOther'],
+            hasOther: true
+          },
+          {
+            id: '1b_navegacion',
+            label: 'Sistema de navegación guiada por imágenes',
+            type: 'select',
+            options: ['MNPS', 'BrainLab', 'Stryker', 'Sigilo'],
+            hasOther: true
+          },
+          { id: '1b_microelectrodos', label: '¿Se realizó registro de microelectrodos?', type: 'yesno' },
+          {
+            id: '1b_neurofisiologia',
+            label: 'Equipo de neurofisiología utilizado',
+            type: 'select',
+            options: ['NDRS', 'Alfaomega', 'FHC', 'Inomed'],
+            hasOther: true
+          },
+          {
+            id: '1b_pases_izq',
+            label: 'Número de microelectrodos por cada pasada — Lado IZQUIERDO',
+            type: 'passes_group',
+            side: 'izq',
+            options: PASES_MICRO
+          },
+          {
+            id: '1b_pases_der',
+            label: 'Número de microelectrodos por cada pasada — Lado DERECHO',
+            type: 'passes_group',
+            side: 'der',
+            options: PASES_MICRO
+          },
+          {
+            id: '1b_imagen_intraop',
+            label: '¿Qué método de imagen intraoperatoria se usó?',
+            type: 'select',
+            options: ['no se usó', 'Radiografia', 'Arco en O', 'Arco de TC', 'RMN intraoperatoria'],
+            hasOther: true
+          },
+          {
+            id: '1b_imagen_confirmacion',
+            label: '¿Qué método de imágenes se usó para confirmar colocación de electrodo?',
+            type: 'select',
+            options: ['no se usó', 'TC', 'RMN', 'Radiografia'],
+            hasOther: true
+          },
+          { id: '1b_suretune', label: '¿Se utilizó Suretune para informar la programación?', type: 'yesno' },
+          {
+            id: '1b_incision_cuero',
+            label: '¿Cómo se hizo la incisión en cuero cabelludo?',
+            type: 'select',
+            options: ['Bisturi y/o tijeras', 'Hoja de plasma', 'Electrocauterizacion'],
+            hasOther: true
+          },
+          {
+            id: '1b_craneotomia',
+            label: '¿Cómo se realizó la craneotomía?',
+            type: 'select',
+            options: ['taladro electrico', 'taladro neumatico', 'Midas rex'],
+            hasOther: true
+          },
+          {
+            id: '1b_cierre_fresa',
+            label: '¿Cómo se cerró el agujero de la fresa?',
+            type: 'select',
+            options: ['Tapa Stimloc', 'Burrhole', 'Otra tapa de plastico', 'Cemento'],
+            hasOther: true
+          },
+          {
+            id: '1b_cierre_incision',
+            label: '¿Cómo se cerró la incisión?',
+            type: 'select',
+            options: ['Sutura de hilo', 'aquamantys', 'sutura de grapa', 'cola'],
+            hasOther: true
+          }
+        ]
+      },
+      {
+        id: '1c',
+        title: '1c: Extensores',
+        subtitle: 'Modelos, longitud, serie y conexión',
+        defaultOpen: false,
+        fields: [
+          { id: '1c_existe_izq', label: '¿Existe esta extensión de un sistema anterior lado izquierdo?', type: 'yesno' },
+          { id: '1c_existe_der', label: '¿Existe esta extensión de un sistema anterior lado derecho?', type: 'yesno' },
+          { id: '1c_fecha', label: 'Fecha del procedimiento', type: 'date', defaultToday: true },
+          {
+            id: '1c_modelo_izq',
+            label: 'Número de modelo IZQUIERDO',
+            type: 'select',
+            options: MODELOS_EXTENSION,
+            hasOther: true
+          },
+          {
+            id: '1c_modelo_der',
+            label: 'Número de modelo DERECHO',
+            type: 'select',
+            options: MODELOS_EXTENSION,
+            hasOther: true
+          },
+          {
+            id: '1c_longitud',
+            label: 'Longitud de la extensión',
+            type: 'select',
+            options: ['20cm', '40cm', '60cm', '90cm', '95cm'],
+            hasOther: true
+          },
+          { id: '1c_serie', label: 'Número de serie de la extensión', type: 'text', placeholder: 'Ingrese número de serie...' },
+          {
+            id: '1c_conexion_izq',
+            label: '¿A qué conexión de electrodo está conectada la extensión IZQUIERDA?',
+            type: 'select',
+            options: CONEXIONES_EXTENSION,
+            hasOther: true
+          },
+          {
+            id: '1c_conexion_der',
+            label: '¿A qué conexión de electrodo está conectada la extensión DERECHA?',
+            type: 'select',
+            options: CONEXIONES_EXTENSION,
+            hasOther: true
+          }
+        ]
+      },
+      {
+        id: '1d',
+        title: '1d: Adaptador',
+        subtitle: 'Uso de adaptador, modelos y lotes',
+        defaultOpen: false,
+        fields: [
+          { id: '1d_utiliza', label: '¿Se utiliza adaptador?', type: 'yesno' },
+          {
+            id: '1d_modelo_izq',
+            label: 'Número de modelo del adaptador IZQUIERDO',
+            type: 'select',
+            options: MODELOS_ADAPTADOR,
+            hasOther: true
+          },
+          {
+            id: '1d_modelo_der',
+            label: 'Número de modelo del adaptador DERECHO',
+            type: 'select',
+            options: MODELOS_ADAPTADOR,
+            hasOther: true
+          },
+          { id: '1d_lote_izq', label: 'Número de lote del adaptador IZQUIERDO', type: 'text', placeholder: 'Ingrese lote izquierdo...' },
+          { id: '1d_lote_der', label: 'Número de lote del adaptador DERECHO', type: 'text', placeholder: 'Ingrese lote derecho...' }
+        ]
+      },
+      {
+        id: '1e',
+        title: '1e: Neuroestimulador',
+        subtitle: 'Generador, serie, bolsillo, impedancias e incisión',
+        defaultOpen: false,
+        fields: [
+          {
+            id: '1e_modelo',
+            label: 'Número de modelo de neuroestimulador',
+            type: 'select',
+            options: [
+              'Activa PC (37601)',
+              'Activa RC (37612)',
+              'Activa SC (37602)',
+              'Activa SC (37603)',
+              'Percept (B35200)',
+              'Percept RC (B35300)'
+            ],
+            hasOther: true
+          },
+          { id: '1e_recargable_cargado', label: 'Si es recargable, ¿estaba completamente cargado?', type: 'yesno' },
+          {
+            id: '1e_kit_cargador',
+            label: 'Número de modelo del kit cargador',
+            type: 'select',
+            options: ['RS6200', 'RS6230'],
+            hasOther: true
+          },
+          { id: '1e_serie', label: 'Número de serie del neuroestimulador', type: 'text', placeholder: 'Ingrese número de serie...' },
+          {
+            id: '1e_localizacion',
+            label: 'Localización',
+            type: 'select',
+            options: ['Infraclavicular izquierdo', 'Infraclavicular derecho', 'Abdomen izquierdo', 'Abdomen derecho'],
+            hasOther: true
+          },
+          {
+            id: '1e_profundidad',
+            label: 'Profundidad del bolsillo',
+            type: 'select',
+            options: ['<1cm', '1-2cm', '2-3cm', '>=3cm'],
+            hasOther: true
+          },
+          { id: '1e_logo_arriba', label: '¿Se colocó con logotipo de Medtronic hacia arriba?', type: 'yesno' },
+          { id: '1e_continuidad', label: '¿Se completó la verificación de continuidad del sistema con prueba de impedancia?', type: 'yesno' },
+          {
+            id: '1e_impedancias_rango',
+            label: '¿Estaban todas las impedancias dentro de rango?',
+            type: 'yesno',
+            conditionalOnNo: {
+              id: '1e_impedancias_detalle',
+              label: 'Detalle de impedancias fuera de rango',
+              placeholder: 'Especifique contactos / valores...'
+            }
+          },
+          {
+            id: '1e_incision',
+            label: '¿Cómo se hizo la incisión?',
+            type: 'select',
+            options: ['Bisturi/Tijera', 'Electrocauterizacion', 'Plasma blade'],
+            hasOther: true
+          },
+          {
+            id: '1e_cierre',
+            label: '¿Cómo se cerró la incisión?',
+            type: 'select',
+            options: ['Sutura de hilo', 'Sutura de grapa', 'Cola'],
+            hasOther: true
+          },
+          {
+            id: '1e_prev_infeccion',
+            label: 'Métodos para prevenir infecciones',
+            type: 'multiselect',
+            options: PREV_INFECCION,
+            hasOther: true
+          }
+        ]
+      },
+      {
+        id: '1f',
+        title: '1f: Estado de la terapia',
+        subtitle: 'Encendido en implante o fecha programada',
+        defaultOpen: false,
+        fields: [
+          {
+            id: '1f_encendido_implante',
+            label: '¿Se encendió el dispositivo en el momento del implante?',
+            type: 'yesno',
+            conditionalDateOnNo: {
+              id: '1f_fecha_encendido',
+              label: 'Si la respuesta es no, ¿en qué fecha se encendió?'
+            }
+          }
+        ]
+      },
+      {
+        id: '1g',
+        title: '1g: Datos del dispositivo',
+        subtitle: 'Informe del programador, LFP y medicación',
+        defaultOpen: false,
+        fields: [
+          { id: '1g_informe_programador', label: '¿Se cargó el informe del programador en esta visita?', type: 'yesno' },
+          { id: '1g_grabacion_lfp', label: '¿Se realizaron grabaciones LFP en la clínica con Percept PC Brain sense?', type: 'yesno' },
+          {
+            id: '1g_medicamentos',
+            label: 'En el momento del registro, ¿se utilizaban medicamentos ON o OFF para tratamiento?',
+            type: 'multiselect',
+            options: ['ON', 'OFF'],
+            hasOther: true
+          }
+        ]
+      },
+      {
+        id: '1h',
+        title: '1h: Evaluación de eventos',
+        subtitle: 'Revisión de registros médicos y eventos',
+        defaultOpen: false,
+        fields: [
+          {
+            id: '1h_eventos_revisados',
+            label: '¿Se han revisado los registros médicos del paciente para asegurarse de que se hayan informado todos los eventos que ocurrieron durante este procedimiento?',
+            type: 'yesno'
+          }
+        ]
+      }
+    ];
+
+    // Estado en memoria del formulario
+    let formState = {};
+    let openSections = {};
+
+    // =========================================================================
+    // 2. INICIALIZACIÓN Y PERSISTENCIA EN LOCALSTORAGE
+    // =========================================================================
+    function initState() {
+      PROTOCOL_SECTIONS.forEach(sec => {
+        openSections[sec.id] = !!sec.defaultOpen;
+      });
+
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          formState = JSON.parse(saved);
+        }
+      } catch (e) {
+        console.warn('No se pudo leer localStorage:', e);
+        formState = {};
+      }
+
+      // Establecer fecha actual por defecto si aún no está definida
+      const today = getTodayISO();
+      if (formState['1a_fecha'] === undefined) formState['1a_fecha'] = today;
+      if (formState['1c_fecha'] === undefined) formState['1c_fecha'] = today;
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(formState));
+        const badge = document.getElementById('save-badge');
+        if (badge) {
+          badge.textContent = 'Guardado ✓';
+          setTimeout(() => {
+            badge.textContent = 'Guardado';
+          }, 1200);
+        }
+      } catch (e) {
+        console.warn('Error al guardar en localStorage:', e);
+      }
+      updateStats();
+    }
+
+    // =========================================================================
+    // 3. RENDERIZADO DE LA INTERFAZ MÓVIL (ACORDEONES Y CONTROLES TÁCTILES)
+    // =========================================================================
+    function renderForm() {
+      const container = document.getElementById('form-container');
+      container.innerHTML = '';
+
+      PROTOCOL_SECTIONS.forEach(section => {
+        const isOpen = !!openSections[section.id];
+        const card = document.createElement('section');
+        card.className = 'bg-white rounded-2xl shadow-xs border border-slate-200/90 overflow-hidden transition-all';
+        card.id = `section-card-${section.id}`;
+
+        // Cabecera del acordeón
+        const headerBtn = document.createElement('button');
+        headerBtn.type = 'button';
+        headerBtn.className = 'w-full px-4 py-3.5 flex items-center justify-between text-left bg-white hover:bg-slate-50 active:bg-slate-100 transition';
+        headerBtn.onclick = () => toggleSection(section.id);
+
+        const filledCount = countSectionFilled(section);
+        const badgeClass = filledCount > 0
+          ? 'bg-sky-100 text-sky-800 border-sky-200'
+          : 'bg-slate-100 text-slate-500 border-slate-200';
+
+        headerBtn.innerHTML = `
+          <div class="pr-2">
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-slate-900">${section.title}</h2>
+              <span id="badge-${section.id}" class="text-[11px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass}">
+                ${filledCount} resp.
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">${section.subtitle}</p>
+          </div>
+          <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center text-slate-600 shrink-0 transition-transform duration-200 ${isOpen ? 'rotate-180 bg-sky-50 text-sky-600' : ''}" id="chevron-${section.id}">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        `;
+
+        // Cuerpo del acordeón
+        const bodyDiv = document.createElement('div');
+        bodyDiv.id = `body-${section.id}`;
+        bodyDiv.className = `accordion-body border-t border-slate-100 px-4 py-4 space-y-5 ${isOpen ? 'block' : 'hidden'}`;
+
+        section.fields.forEach(field => {
+          const fieldWrapper = renderField(field, section.id);
+          bodyDiv.appendChild(fieldWrapper);
+        });
+
+        card.appendChild(headerBtn);
+        card.appendChild(bodyDiv);
+        container.appendChild(card);
+      });
+
+      updateStats();
+    }
+
+    function renderField(field, sectionId) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'space-y-2';
+
+      const label = document.createElement('label');
+      label.className = 'block text-sm font-semibold text-slate-800 leading-snug';
+      label.textContent = field.label;
+      wrapper.appendChild(label);
+
+      // --- TIPO: FECHA (DATE) ---
+      if (field.type === 'date') {
+        const row = document.createElement('div');
+        row.className = 'flex gap-2 items-center';
+
+        const input = document.createElement('input');
+        input.type = 'date';
+        input.value = formState[field.id] || '';
+        input.className = 'flex-1 bg-slate-50 border border-slate-300 text-slate-900 rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500';
+        input.onchange = (e) => {
+          formState[field.id] = e.target.value;
+          saveState();
+          refreshSectionBadge(sectionId);
+        };
+
+        const todayBtn = document.createElement('button');
+        todayBtn.type = 'button';
+        todayBtn.textContent = 'Hoy';
+        todayBtn.className = 'px-3.5 py-3 rounded-xl bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-sky-700 font-semibold text-sm border border-sky-200 shrink-0 transition';
+        todayBtn.onclick = () => {
+          const today = getTodayISO();
+          input.value = today;
+          formState[field.id] = today;
+          saveState();
+          refreshSectionBadge(sectionId);
+        };
+
+        row.appendChild(input);
+        row.appendChild(todayBtn);
+        wrapper.appendChild(row);
+      }
+
+      // --- TIPO: HORA (TIME) ---
+      else if (field.type === 'time') {
+        const row = document.createElement('div');
+        row.className = 'flex gap-2 items-center';
+
+        const input = document.createElement('input');
+        input.type = 'time';
+        input.value = formState[field.id] || '';
+        input.className = 'flex-1 bg-slate-50 border border-slate-300 text-slate-900 rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500';
+        input.onchange = (e) => {
+          formState[field.id] = e.target.value;
+          saveState();
+          refreshSectionBadge(sectionId);
+        };
+
+        const nowBtn = document.createElement('button');
+        nowBtn.type = 'button';
+        nowBtn.textContent = 'Ahora';
+        nowBtn.className = 'px-3.5 py-3 rounded-xl bg-sky-50 hover:bg-sky-100 active:bg-sky-200 text-sky-700 font-semibold text-sm border border-sky-200 shrink-0 transition';
+        nowBtn.onclick = () => {
+          const now = new Date();
+          const hh = String(now.getHours()).padStart(2, '0');
+          const mm = String(now.getMinutes()).padStart(2, '0');
+          const val = `${hh}:${mm}`;
+          input.value = val;
+          formState[field.id] = val;
+          saveState();
+          refreshSectionBadge(sectionId);
+        };
+
+        row.appendChild(input);
+        row.appendChild(nowBtn);
+        wrapper.appendChild(row);
+      }
+
+      // --- TIPO: TEXTO LIBRE ---
+      else if (field.type === 'text') {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.placeholder = field.placeholder || 'Escribir aquí...';
+        input.value = formState[field.id] || '';
+        input.className = 'w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500';
+        input.oninput = (e) => {
+          formState[field.id] = e.target.value;
+          saveState();
+          refreshSectionBadge(sectionId);
+        };
+        wrapper.appendChild(input);
+      }
+
+      // --- TIPO: SÍ / NO (SEGMENTED CONTROL TÁCTIL GRANDE) ---
+      else if (field.type === 'yesno') {
+        const currentVal = formState[field.id] || '';
+        const btnGroup = document.createElement('div');
+        btnGroup.className = 'grid grid-cols-2 gap-2.5';
+
+        const yesBtn = document.createElement('button');
+        yesBtn.type = 'button';
+        yesBtn.textContent = 'Sí';
+
+        const noBtn = document.createElement('button');
+        noBtn.type = 'button';
+        noBtn.textContent = 'No';
+
+        const updateStyles = (val) => {
+          const base = 'py-3 px-4 rounded-xl font-bold text-base border transition flex items-center justify-center gap-1.5';
+          yesBtn.className = val === 'Sí'
+            ? `${base} bg-sky-600 text-white border-sky-600 shadow-xs`
+            : `${base} bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100`;
+          noBtn.className = val === 'No'
+            ? `${base} bg-slate-800 text-white border-slate-800 shadow-xs`
+            : `${base} bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100`;
+        };
+
+        updateStyles(currentVal);
+
+        // Contenedor condicional si corresponde (para 1e impedancias o 1f fecha encendido)
+        const condBox = document.createElement('div');
+        condBox.className = currentVal === 'No' ? 'pt-1 block' : 'pt-1 hidden';
+
+        if (field.conditionalOnNo) {
+          const cLabel = document.createElement('label');
+          cLabel.className = 'block text-xs font-semibold text-rose-700 mb-1';
+          cLabel.textContent = field.conditionalOnNo.label;
+
+          const cInput = document.createElement('input');
+          cInput.type = 'text';
+          cInput.placeholder = field.conditionalOnNo.placeholder || 'Detallar aquí...';
+          cInput.value = formState[field.conditionalOnNo.id] || '';
+          cInput.className = 'w-full bg-rose-50/60 border border-rose-300 text-slate-900 rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500';
+          cInput.oninput = (e) => {
+            formState[field.conditionalOnNo.id] = e.target.value;
+            saveState();
+          };
+          condBox.appendChild(cLabel);
+          condBox.appendChild(cInput);
+        }
+
+        if (field.conditionalDateOnNo) {
+          const cLabel = document.createElement('label');
+          cLabel.className = 'block text-xs font-semibold text-amber-800 mb-1';
+          cLabel.textContent = field.conditionalDateOnNo.label;
+
+          const cInput = document.createElement('input');
+          cInput.type = 'date';
+          cInput.value = formState[field.conditionalDateOnNo.id] || '';
+          cInput.className = 'w-full bg-amber-50/60 border border-amber-300 text-slate-900 rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500';
+          cInput.onchange = (e) => {
+            formState[field.conditionalDateOnNo.id] = e.target.value;
+            saveState();
+          };
+          condBox.appendChild(cLabel);
+          condBox.appendChild(cInput);
+        }
+
+        yesBtn.onclick = () => {
+          formState[field.id] = formState[field.id] === 'Sí' ? '' : 'Sí';
+          updateStyles(formState[field.id]);
+          if (field.conditionalOnNo || field.conditionalDateOnNo) {
+            condBox.className = formState[field.id] === 'No' ? 'pt-1 block' : 'pt-1 hidden';
+          }
+          saveState();
+          refreshSectionBadge(sectionId);
+        };
+
+        noBtn.onclick = () => {
+          formState[field.id] = formState[field.id] === 'No' ? '' : 'No';
+          updateStyles(formState[field.id]);
+          if (field.conditionalOnNo || field.conditionalDateOnNo) {
+            condBox.className = formState[field.id] === 'No' ? 'pt-1 block' : 'pt-1 hidden';
+          }
+          saveState();
+          refreshSectionBadge(sectionId);
+        };
+
+        btnGroup.appendChild(yesBtn);
+        btnGroup.appendChild(noBtn);
+        wrapper.appendChild(btnGroup);
+
+        if (field.conditionalOnNo || field.conditionalDateOnNo) {
+          wrapper.appendChild(condBox);
+        }
+      }
+
+      // --- TIPO: MENÚ DESPLEGABLE (SELECT + OPCIÓN "OTRO" CONDICIONAL) ---
+      else if (field.type === 'select') {
+        const select = document.createElement('select');
+        select.className = 'w-full bg-slate-50 border border-slate-300 text-slate-900 rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 font-medium';
+
+        const defaultOpt = document.createElement('option');
+        defaultOpt.value = '';
+        defaultOpt.textContent = 'Seleccionar opción...';
+        select.appendChild(defaultOpt);
+
+        field.options.forEach(opt => {
+          const o = document.createElement('option');
+          o.value = opt;
+          o.textContent = opt;
+          select.appendChild(o);
+        });
+
+        if (field.hasOther) {
+          const otherOpt = document.createElement('option');
+          otherOpt.value = 'Otro';
+          otherOpt.textContent = 'Otro (especificar)...';
+          select.appendChild(otherOpt);
+        }
+
+        select.value = formState[field.id] || '';
+
+        // Campo de texto condicional para "Otro"
+        const otherInputId = `${field.id}_otro`;
+        const otherInput = document.createElement('input');
+        otherInput.type = 'text';
+        otherInput.placeholder = 'Especifique cuál...';
+        otherInput.value = formState[otherInputId] || '';
+        otherInput.className = `w-full bg-sky-50/70 border border-sky-300 text-slate-900 rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 ${select.value === 'Otro' ? 'block' : 'hidden'}`;
+
+        otherInput.oninput = (e) => {
+          formState[otherInputId] = e.target.value;
+          saveState();
+        };
+
+        select.onchange = (e) => {
+          const val = e.target.value;
+          formState[field.id] = val;
+          if (field.hasOther) {
+            if (val === 'Otro') {
+              otherInput.classList.remove('hidden');
+              otherInput.classList.add('block');
+              otherInput.focus();
+            } else {
+              otherInput.classList.add('hidden');
+              otherInput.classList.remove('block');
+            }
+          }
+          saveState();
+          refreshSectionBadge(sectionId);
+        };
+
+        wrapper.appendChild(select);
+        if (field.hasOther) {
+          wrapper.appendChild(otherInput);
+        }
+      }
+
+      // --- TIPO: SELECCIÓN MÚLTIPLE (CHIPS TÁCTILES + OPCIÓN "OTRO" CONDICIONAL) ---
+      else if (field.type === 'multiselect') {
+        const selectedArr = Array.isArray(formState[field.id]) ? formState[field.id] : [];
+        const grid = document.createElement('div');
+        grid.className = 'flex flex-wrap gap-2';
+
+        const allOptions = field.hasOther ? [...field.options, 'Otro'] : [...field.options];
+        const otherInputId = `${field.id}_otro`;
+        const otherInput = document.createElement('input');
+        otherInput.type = 'text';
+        otherInput.placeholder = 'Especifique otro método/opción...';
+        otherInput.value = formState[otherInputId] || '';
+        otherInput.className = `w-full mt-1 bg-sky-50/70 border border-sky-300 text-slate-900 rounded-xl px-3.5 py-3 focus:outline-none focus:ring-2 focus:ring-sky-500 ${selectedArr.includes('Otro') ? 'block' : 'hidden'}`;
+
+        otherInput.oninput = (e) => {
+          formState[otherInputId] = e.target.value;
+          saveState();
+        };
+
+        allOptions.forEach(opt => {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          const isSelected = selectedArr.includes(opt);
+
+          const applyChipStyle = (active) => {
+            chip.className = active
+              ? 'px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-sky-600 text-white border border-sky-600 shadow-xs flex items-center gap-1.5 transition'
+              : 'px-3.5 py-2.5 rounded-xl text-sm font-medium bg-slate-50 text-slate-700 border border-slate-300 hover:bg-slate-100 flex items-center gap-1.5 transition';
+            chip.innerHTML = active
+              ? `<span>✓</span><span>${opt}</span>`
+              : `<span class="text-slate-400">+</span><span>${opt}</span>`;
+          };
+
+          applyChipStyle(isSelected);
+
+          chip.onclick = () => {
+            let current = Array.isArray(formState[field.id]) ? [...formState[field.id]] : [];
+            if (current.includes(opt)) {
+              current = current.filter(item => item !== opt);
+            } else {
+              current.push(opt);
+            }
+            formState[field.id] = current;
+            applyChipStyle(current.includes(opt));
+
+            if (field.hasOther) {
+              if (current.includes('Otro')) {
+                otherInput.classList.remove('hidden');
+                otherInput.classList.add('block');
+                if (opt === 'Otro') otherInput.focus();
+              } else {
+                otherInput.classList.add('hidden');
+                otherInput.classList.remove('block');
+              }
+            }
+
+            saveState();
+            refreshSectionBadge(sectionId);
+          };
+
+          grid.appendChild(chip);
+        });
+
+        wrapper.appendChild(grid);
+        if (field.hasOther) {
+          wrapper.appendChild(otherInput);
+        }
+      }
+
+      // --- TIPO: GRUPO DE PASES DE MICROELECTRODOS (PASES 1 A 5) ---
+      else if (field.type === 'passes_group') {
+        const passesGrid = document.createElement('div');
+        passesGrid.className = 'grid grid-cols-5 gap-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200';
+
+        for (let i = 1; i <= 5; i++) {
+          const pKey = `${field.id}_pase_${i}`;
+          const col = document.createElement('div');
+          col.className = 'flex flex-col items-center gap-1';
+
+          const pLabel = document.createElement('span');
+          pLabel.className = 'text-[11px] font-bold text-slate-600';
+          pLabel.textContent = `Pase ${i}`;
+
+          const pSelect = document.createElement('select');
+          pSelect.className = 'w-full bg-white border border-slate-300 text-slate-900 rounded-lg py-2 px-1 text-center font-semibold focus:outline-none focus:ring-2 focus:ring-sky-500';
+
+          const emptyOpt = document.createElement('option');
+          emptyOpt.value = '';
+          emptyOpt.textContent = '-';
+          pSelect.appendChild(emptyOpt);
+
+          field.options.forEach(num => {
+            const o = document.createElement('option');
+            o.value = num;
+            o.textContent = num;
+            pSelect.appendChild(o);
+          });
+
+          pSelect.value = formState[pKey] || '';
+          pSelect.onchange = (e) => {
+            formState[pKey] = e.target.value;
+            saveState();
+            refreshSectionBadge(sectionId);
+          };
+
+          col.appendChild(pLabel);
+          col.appendChild(pSelect);
+          passesGrid.appendChild(col);
+        }
+
+        wrapper.appendChild(passesGrid);
+      }
+
+      return wrapper;
+    }
+
+    // =========================================================================
+    // 4. CONTROL DE ACORDEONES Y CONTADORES
+    // =========================================================================
+    function toggleSection(sectionId) {
+      openSections[sectionId] = !openSections[sectionId];
+      const body = document.getElementById(`body-${sectionId}`);
+      const chevron = document.getElementById(`chevron-${sectionId}`);
+      if (body && chevron) {
+        if (openSections[sectionId]) {
+          body.classList.remove('hidden');
+          body.classList.add('block');
+          chevron.classList.add('rotate-180', 'bg-sky-50', 'text-sky-600');
+        } else {
+          body.classList.add('hidden');
+          body.classList.remove('block');
+          chevron.classList.remove('rotate-180', 'bg-sky-50', 'text-sky-600');
+        }
+      }
+    }
+
+    function toggleAllSections(expand) {
+      PROTOCOL_SECTIONS.forEach(sec => {
+        openSections[sec.id] = expand;
+        const body = document.getElementById(`body-${sec.id}`);
+        const chevron = document.getElementById(`chevron-${sec.id}`);
+        if (body && chevron) {
+          if (expand) {
+            body.classList.remove('hidden');
+            body.classList.add('block');
+            chevron.classList.add('rotate-180', 'bg-sky-50', 'text-sky-600');
+          } else {
+            body.classList.add('hidden');
+            body.classList.remove('block');
+            chevron.classList.remove('rotate-180', 'bg-sky-50', 'text-sky-600');
+          }
+        }
+      });
+    }
+
+    function countSectionFilled(section) {
+      let count = 0;
+      section.fields.forEach(f => {
+        if (f.type === 'passes_group') {
+          let hasAnyPass = false;
+          for (let i = 1; i <= 5; i++) {
+            if (formState[`${f.id}_pase_${i}`]) hasAnyPass = true;
+          }
+          if (hasAnyPass) count++;
+        } else if (f.type === 'multiselect') {
+          if (Array.isArray(formState[f.id]) && formState[f.id].length > 0) count++;
+        } else {
+          if (formState[f.id] && String(formState[f.id]).trim() !== '') count++;
+        }
+      });
+      return count;
+    }
+
+    function refreshSectionBadge(sectionId) {
+      const sec = PROTOCOL_SECTIONS.find(s => s.id === sectionId);
+      if (!sec) return;
+      const badge = document.getElementById(`badge-${sectionId}`);
+      if (!badge) return;
+      const filled = countSectionFilled(sec);
+      badge.textContent = `${filled} resp.`;
+      badge.className = filled > 0
+        ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-sky-100 text-sky-800 border-sky-200'
+        : 'text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-slate-100 text-slate-500 border-slate-200';
+    }
+
+    function updateStats() {
+      let total = 0;
+      PROTOCOL_SECTIONS.forEach(sec => {
+        total += countSectionFilled(sec);
+      });
+      const el = document.getElementById('progress-text');
+      if (el) {
+        el.textContent = `${total} ${total === 1 ? 'campo completado' : 'campos completados'}`;
+      }
+    }
+
+    // =========================================================================
+    // 5. MODAL DE LIMPIEZA Y NOTIFICACIONES TOAST
+    // =========================================================================
+    function openResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const modal = document.getElementById('reset-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmResetForm() {
+      formState = {
+        '1a_fecha': getTodayISO(),
+        '1c_fecha': getTodayISO()
+      };
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (e) {}
+      closeResetModal();
+      renderForm();
+      showToast('Formulario reiniciado');
+    }
+
+    function showToast(text) {
+      const toast = document.getElementById('toast-msg');
+      const toastText = document.getElementById('toast-text');
+      toastText.textContent = text;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 6. GENERACIÓN DE PDF REAL (FORMATO LIMPIO Y COMPACTO PARA SECRETARÍA)
+    // =========================================================================
+    function formatFieldValueForPDF(field) {
+      if (field.type === 'passes_group') {
+        const parts = [];
+        for (let i = 1; i <= 5; i++) {
+          const v = formState[`${field.id}_pase_${i}`];
+          parts.push(`P${i}: ${v || '-'}`);
+        }
+        return parts.join(' | ');
+      }
+
+      if (field.type === 'multiselect') {
+        const arr = Array.isArray(formState[field.id]) ? [...formState[field.id]] : [];
+        if (arr.length === 0) return '—';
+        return arr.map(item => {
+          if (item === 'Otro') {
+            const custom = (formState[`${field.id}_otro`] || '').trim();
+            return custom ? `Otro (${custom})` : 'Otro';
+          }
+          return item;
+        }).join(', ');
+      }
+
+      if (field.type === 'select') {
+        const val = formState[field.id] || '';
+        if (!val) return '—';
+        if (val === 'Otro') {
+          const custom = (formState[`${field.id}_otro`] || '').trim();
+          return custom ? `Otro: ${custom}` : 'Otro';
+        }
+        return val;
+      }
+
+      if (field.type === 'yesno') {
+        const val = formState[field.id] || '';
+        if (!val) return '—';
+        if (val === 'No' && field.conditionalOnNo) {
+          const detail = (formState[field.conditionalOnNo.id] || '').trim();
+          return detail ? `No (${detail})` : 'No';
+        }
+        if (val === 'No' && field.conditionalDateOnNo) {
+          const dt = formState[field.conditionalDateOnNo.id] || '';
+          return dt ? `No (Fecha encendido: ${formatDateDisplay(dt)})` : 'No';
+        }
+        return val;
+      }
+
+      if (field.type === 'date') {
+        const val = formState[field.id] || '';
+        return val ? formatDateDisplay(val) : '—';
+      }
+
+      const val = formState[field.id];
+      return val && String(val).trim() !== '' ? String(val).trim() : '—';
+    }
+
+    function formatDateDisplay(isoDate) {
+      if (!isoDate || !isoDate.includes('-')) return isoDate;
+      const [y, m, d] = isoDate.split('-');
+      return `${d}/${m}/${y}`;
+    }
+
+    async function handleGeneratePDF(mode = 'download') {
+      // Verificar que jsPDF esté cargado
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('Abriendo vista de impresión...');
+        window.print();
+        return;
+      }
+
+      try {
+        const { jsPDF } = window.jspdf;
+        // Formato A4 vertical limpio y legible en cualquier teléfono o PC de secretaría
+        const doc = new jsPDF({
+          orientation: 'portrait',
+          unit: 'mm',
+          format: 'a4'
+        });
+
+        const pageWidth = doc.internal.pageSize.getWidth();
+        const pageHeight = doc.internal.pageSize.getHeight();
+        const marginX = 14;
+        const contentWidth = pageWidth - marginX * 2;
+        let y = 15;
+
+        // Función auxiliar para salto de página
+        const ensureSpace = (neededHeight) => {
+          if (y + neededHeight > pageHeight - 14) {
+            doc.addPage();
+            y = 15;
+          }
+        };
+
+        // --- ENCABEZADO DEL DOCUMENTO PDF ---
+        doc.setFillColor(15, 23, 42); // Slate 900
+        doc.rect(marginX, y, contentWidth, 18, 'F');
+
+        doc.setTextColor(255, 255, 255);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(13);
+        doc.text('PROTOCOLO QUIRÚRGICO — PARTE 1: PROCEDIMIENTO', marginX + 4, y + 7.5);
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+        doc.setTextColor(186, 230, 253); // Sky 200
+        const fechaHeader = formatDateDisplay(formState['1a_fecha'] || getTodayISO());
+        const lugarHeader = formatFieldValueForPDF(PROTOCOL_SECTIONS[0].fields[1]);
+        const medicoHeader = formatFieldValueForPDF(PROTOCOL_SECTIONS[0].fields[2]);
+        doc.text(`Fecha: ${fechaHeader}  |  Lugar: ${lugarHeader}  |  Médico: ${medicoHeader}`, marginX + 4, y + 13.5);
+
+        y += 23;
+
+        // --- RECORRER LAS 8 SUBPARTES (1a a 1h) ---
+        PROTOCOL_SECTIONS.forEach(section => {
+          ensureSpace(14);
+
+          // Barra de título de subparte
+          doc.setFillColor(224, 242, 254); // Sky 100
+          doc.rect(marginX, y, contentWidth, 7.5, 'F');
+          doc.setDrawColor(125, 211, 252);
+          doc.line(marginX, y + 7.5, marginX + contentWidth, y + 7.5);
+
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(10);
+          doc.setTextColor(3, 105, 161); // Sky 700
+          doc.text(section.title.toUpperCase(), marginX + 3, y + 5.2);
+          y += 10.5;
+
+          // Campos de la subparte
+          section.fields.forEach(field => {
+            const labelText = field.label;
+            const valueText = formatFieldValueForPDF(field);
+
+            doc.setFont('helvetica', 'bold');
+            doc.setFontSize(8.5);
+            const labelLines = doc.splitTextToSize(labelText, contentWidth * 0.56);
+
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(8.5);
+            const valueLines = doc.splitTextToSize(valueText, contentWidth * 0.40);
+
+            const lineCount = Math.max(labelLines.length, valueLines.length);
+            const rowHeight = lineCount * 4.2 + 2.5;
+
+            ensureSpace(rowHeight + 1);
+
+            // Línea divisoria sutil entre filas
+            doc.setDrawColor(226, 232, 240);
+            doc.line(marginX, y + rowHeight - 0.8, marginX + contentWidth, y + rowHeight - 0.8);
+
+            // Columna izquierda: Pregunta
+            doc.setFont('helvetica', 'bold');
+            doc.setTextColor(51, 65, 85); // Slate 700
+            doc.text(labelLines, marginX + 1.5, y + 3.2);
+
+            // Columna derecha: Respuesta
+            if (valueText === '—') {
+              doc.setFont('helvetica', 'normal');
+              doc.setTextColor(148, 163, 184); // Slate 400
+            } else {
+              doc.setFont('helvetica', 'bold');
+              doc.setTextColor(15, 23, 42); // Slate 900
+            }
+            doc.text(valueLines, marginX + contentWidth * 0.59, y + 3.2);
+
+            y += rowHeight;
+          });
+
+          y += 3.5;
+        });
+
+        // Pie de página en todas las hojas
+        const totalPages = doc.internal.getNumberOfPages();
+        for (let p = 1; p <= totalPages; p++) {
+          doc.setPage(p);
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(7.5);
+          doc.setTextColor(148, 163, 184);
+          doc.text(
+            `Generado desde Protocolo Móvil DBS (Parte 1) — Página ${p} de ${totalPages}`,
+            marginX,
+            pageHeight - 7
+          );
+        }
+
+        const dateStr = formState['1a_fecha'] || getTodayISO();
+        const fileName = `Protocolo_Cirugia_Parte1_${dateStr}.pdf`;
+
+        // Modo Compartir (Web Share API para enviar directo por WhatsApp/Mail en celular)
+        if (mode === 'share' && navigator.share && navigator.canShare) {
+          const pdfBlob = doc.output('blob');
+          const file = new File([pdfBlob], fileName, { type: 'application/pdf' });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: 'Protocolo Quirúrgico - Parte 1',
+              text: `Protocolo quirúrgico Parte 1 (${formatDateDisplay(dateStr)})`,
+              files: [file]
+            });
+            showToast('PDF compartido');
+            return;
+          }
+        }
+
+        // Descarga directa del PDF
+        doc.save(fileName);
+        showToast(`PDF descargado: ${fileName}`);
+      } catch (err) {
+        console.error('Error generando PDF:', err);
+        showToast('Abriendo impresión del navegador...');
+        window.print();
+      }
+    }
+
+    // =========================================================================
+    // 7. ARRANQUE DE LA APLICACIÓN
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      initState();
+      renderForm();
+    });
+  </script>
+</body>
+</html>
